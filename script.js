@@ -1,5 +1,5 @@
 /* Home page: visit planner and Messenger links */
-const MESSENGER = 'https://m.me/villa.cornitz.resort';
+const MESSENGER = 'https://m.me/marry.g.ramirez';
 const PRICES = { adults: 70, kids: 50 };
 const MAX_GUESTS = 200;
 
