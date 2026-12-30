@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="home.css" />
   </head>
   <body>
@@ -28,16 +28,13 @@
         <a href="#location">Location</a>
         <a href="#contact">Contact</a>
         <a class="btn btn-small" data-message target="_blank" rel="noopener"
-          href="https://m.me/villa.cornitz.resort">Message us</a>
+          href="https://www.messenger.com/e2ee/t/8453626151353071">Message us</a>
       </nav>
     </header>
 
     <main id="main">
       <section class="hero">
-        <picture>
-          <source media="(max-width: 860px)" srcset="images/hero-phone.webp" />
-          <img src="images/hero.webp" alt="Children swimming in the clear blue-green pool" width="1020" height="640" fetchpriority="high" />
-        </picture>
+        <img class="hero-photo" src="images/hero.webp" alt="Families swimming in the clear blue-green pool, seen from above" width="1461" height="1500" fetchpriority="high" />
         <div class="hero-text">
           <h1>Cold water, all day long.</h1>
           <p>A swimming resort in the rice fields of Naujan, Oriental Mindoro.</p>
@@ -69,10 +66,10 @@
             <output id="total">₱140</output>
           </div>
           <a class="btn" data-message="visit" target="_blank" rel="noopener"
-            href="https://m.me/villa.cornitz.resort">Message us</a>
+            href="https://www.messenger.com/e2ee/t/8453626151353071">Message us</a>
           <p class="date-note" id="date-note" role="status" hidden></p>
         </form>
-        <p class="hint">Opens Messenger. We also copy your message, so if the chat is empty, just paste it.</p>
+        <p class="hint">We copy your message for you. When Messenger opens, just paste it and send.</p>
       </section>
 
       <div class="wrap">
@@ -81,10 +78,13 @@
           <p>Open to families and groups from 7:00 AM to 5:30 PM. Daytime only, no overnight stays.</p>
         </section>
 
-        <div class="photos">
-          <img src="images/water.webp" alt="Sunlight on clear pool water" width="550" height="360" loading="lazy" />
-          <img src="images/garden.webp" alt="Pink flowering shrubs beside the pool" width="561" height="900" loading="lazy" />
-        </div>
+        <figure class="drone">
+          <video id="drone" muted loop playsinline preload="none" poster="images/drone.webp" width="1280" height="720"
+            aria-label="Drone view of the pools, cottages and surrounding fields">
+            <source src="images/drone.mp4" type="video/mp4" />
+          </video>
+          <button type="button" id="drone-toggle">Play video</button>
+        </figure>
 
         <section class="prices" id="prices">
           <div>
@@ -114,13 +114,6 @@
             <p class="route-note">Opens Google Maps with directions from where you are now.</p>
           </div>
         </div>
-        <figure class="drone wrap">
-          <video id="drone" muted loop playsinline preload="none" poster="images/drone.webp" width="960" height="540"
-            aria-label="Drone view of the pools, cottages and surrounding fields">
-            <source src="images/drone.mp4" type="video/mp4" />
-          </video>
-          <button type="button" id="drone-toggle">Play video</button>
-        </figure>
       </section>
     </main>
 
@@ -129,7 +122,7 @@
         <h2>Pick a day and come swim.</h2>
         <div class="footer-actions">
           <a class="btn btn-light" data-message target="_blank" rel="noopener"
-            href="https://m.me/villa.cornitz.resort">Message us</a>
+            href="https://www.messenger.com/e2ee/t/8453626151353071">Message us</a>
           <a class="btn btn-outline" href="tel:+639636493236">Call +63 963 649 3236</a>
         </div>
         <p class="copyright">&copy; 2026 Villa Cornitz Resort</p>
