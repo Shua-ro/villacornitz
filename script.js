@@ -107,4 +107,21 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
 });
 
+/* Drone clip: loads and plays only while on screen, unless paused or reduced motion is on */
+const drone = document.getElementById('drone');
+const droneBtn = document.getElementById('drone-toggle');
+let droneAllowed = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const syncDroneBtn = () => { droneBtn.textContent = drone.paused ? 'Play video' : 'Pause video'; };
+drone.addEventListener('play', syncDroneBtn);
+drone.addEventListener('pause', syncDroneBtn);
+droneBtn.addEventListener('click', () => {
+  droneAllowed = drone.paused;
+  if (droneAllowed) drone.play().catch(() => {});
+  else drone.pause();
+});
+new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) drone.pause();
+  else if (droneAllowed) drone.play().catch(() => {});
+}, { threshold: 0.25 }).observe(drone);
+
 render();

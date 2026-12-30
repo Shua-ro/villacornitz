@@ -100,6 +100,13 @@ h2 { font-size: clamp(38px, 4.4vw, 56px); }
 .location img { height: 560px; border-radius: 6px; }
 .location p { max-width: 420px; margin: 24px 0; }
 
+.location .drone { position: relative; display: block; padding-top: 0; }
+.drone video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.drone button {
+  position: absolute; right: 56px; bottom: 128px; min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: var(--radius); background: #fff; font-weight: 600; cursor: pointer;
+}
+
 /* Footer */
 .footer { background: var(--teal); color: #fff; }
 .footer .wrap { padding-top: 104px; padding-bottom: 36px; }
@@ -140,6 +147,8 @@ h2 { font-size: clamp(38px, 4.4vw, 56px); }
   .intro, .prices, .location .wrap { grid-template-columns: 1fr; gap: 28px; padding-top: 72px; padding-bottom: 72px; }
   .photos { grid-template-columns: 1fr; gap: 12px; }
   .photos img, .location img { height: 360px; }
+  .location .drone { padding-top: 0; }
+  .drone button { right: 32px; bottom: 84px; }
   .prices dt { font-size: 18px; }
   .prices dd { font-size: 34px; }
   .footer .wrap { padding-top: 72px; }
