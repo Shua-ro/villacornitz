@@ -22,6 +22,7 @@
       <a class="logo" href="index.html">Villa Cornitz</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav">
+        <span class="nav-pill" aria-hidden="true"></span>
         <a href="#prices">Prices</a>
         <a href="#location">Location</a>
         <a href="#contact">Contact</a>
@@ -32,9 +33,9 @@
 
     <main id="main">
       <section class="hero">
-        <img class="hero-photo" src="images/hero.webp" alt="Families swimming in the clear blue-green pool, seen from above" width="1461" height="1500" fetchpriority="high" />
+        <img class="hero-photo" src="images/hero.webp" alt="Families swimming in the clear blue-green pool, seen from above" width="1461" height="1500" fetchpriority="high" onload="this.classList.add('open')" />
         <div class="hero-text">
-          <h1>Cold water, all day long.</h1>
+          <h1><span>Cold</span> <span>water,</span> <span>all</span> <span>day</span> <span>long.</span></h1>
           <p>A swimming resort in the rice fields of Naujan, Oriental Mindoro.</p>
         </div>
 

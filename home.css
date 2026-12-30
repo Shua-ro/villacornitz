@@ -93,8 +93,9 @@ h2 { font-size: clamp(38px, 4.4vw, 56px); }
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 60px; padding: 0 30px; border-radius: var(--radius);
   background: var(--blue); color: #fff; font-weight: 600; white-space: nowrap;
-  transition: background-color 0.18s;
+  transition: background-color 0.18s, transform 0.18s;
 }
+.btn:active, .stepper button:active { transform: scale(0.95); }
 .btn:hover { background: var(--blue-hover); }
 .btn-small { min-height: 46px; padding: 0 22px; }
 .btn-outline { background: #fff; color: var(--ink); border: 1px solid #aab3b9; }
@@ -108,8 +109,16 @@ h2 { font-size: clamp(38px, 4.4vw, 56px); }
   min-height: 76px; padding: 0 40px; background: #fff; border-bottom: 1px solid var(--line);
 }
 .logo { font-size: 27px; }
-.site-nav { display: flex; align-items: center; gap: 36px; font-weight: 500; }
+.site-nav { position: relative; display: flex; align-items: center; gap: 4px; font-weight: 500; }
+.site-nav a:not(.btn) { position: relative; padding: 9px 18px; border-radius: 99px; transition: color 0.2s; }
 .site-nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 6px; }
+.site-nav .btn { margin-left: 14px; }
+/* Dark pill that slides to the current or hovered link; script.js sets left and right */
+.nav-pill { position: absolute; top: 50%; height: 44px; margin-top: -22px; border-radius: 99px; background: var(--ink); opacity: 0; }
+.nav-pill.on { opacity: 1; }
+.nav-pill.to-right { transition: left 0.42s cubic-bezier(0.3, 0.9, 0.3, 1) 0.07s, right 0.26s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.2s; }
+.nav-pill.to-left { transition: left 0.26s cubic-bezier(0.3, 0.9, 0.3, 1), right 0.42s cubic-bezier(0.3, 0.9, 0.3, 1) 0.07s, opacity 0.2s; }
+.site-nav a.lit:not(.btn), .site-nav a.lit:not(.btn):hover { color: #fff; text-decoration: none; }
 .menu-btn { display: none; min-height: 44px; padding: 0 6px; background: none; border: 0; font-weight: 600; cursor: pointer; }
 
 /* Hero: the photo is 1461px wide, so it gets about half the screen to stay sharp */
@@ -142,7 +151,7 @@ h2 { font-size: clamp(38px, 4.4vw, 56px); }
 .stepper { display: flex; align-items: center; gap: 4px; }
 .stepper button {
   width: 44px; height: 44px; border: 1.5px solid var(--blue); border-radius: 50%;
-  background: #fff; font-size: 22px; line-height: 1; cursor: pointer; transition: background-color 0.18s;
+  background: #fff; font-size: 22px; line-height: 1; cursor: pointer; transition: background-color 0.18s, transform 0.18s;
 }
 .stepper button:hover:not(:disabled) { background: var(--hover); }
 .stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -188,9 +197,26 @@ h2 { font-size: clamp(38px, 4.4vw, 56px); }
 .toast {
   position: fixed; left: 50%; bottom: 24px; z-index: 40; width: max-content; max-width: calc(100vw - 32px);
   padding: 14px 20px; border-radius: var(--radius); background: var(--ink); color: #fff; font-weight: 500;
-  box-shadow: 0 8px 28px rgb(21 25 28 / 0.3); transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity 0.2s;
+  box-shadow: 0 8px 28px rgb(21 25 28 / 0.3); transform: translate(-50%, 24px); visibility: hidden; opacity: 0; transition: opacity 0.2s, transform 0.3s;
 }
-.toast.show { visibility: visible; opacity: 1; }
+.toast.show { visibility: visible; opacity: 1; transform: translateX(-50%); }
+
+/* Motion. Opening sequence here; scroll reveals are in script.js. */
+.hero h1 span { display: inline-block; }
+.pre { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 span, .hero-text p, .planner, .hero .note { animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .hero h1 span:nth-child(2) { animation-delay: 0.08s; }
+  .hero h1 span:nth-child(3) { animation-delay: 0.16s; }
+  .hero h1 span:nth-child(4) { animation-delay: 0.24s; }
+  .hero h1 span:nth-child(5) { animation-delay: 0.32s; }
+  .hero-text p { animation-delay: 0.42s; }
+  .planner { animation-delay: 0.52s; }
+  .hero .note { animation-delay: 0.62s; }
+  .hero-photo.open { animation: circle-open 1.2s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } }
+@keyframes circle-open { from { clip-path: circle(12% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
 
 @media (max-width: 1240px) {
   .planner { grid-template-columns: 1fr 1fr; }
@@ -207,8 +233,10 @@ h2 { font-size: clamp(38px, 4.4vw, 56px); }
     padding: 8px 20px 20px; background: #fff; border-bottom: 1px solid var(--line);
   }
   .site-nav.open { display: flex; }
-  .site-nav a:not(.btn) { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 19px; }
-  .site-nav .btn { margin-top: 18px; min-height: 54px; }
+  .nav-pill { display: none; }
+  .site-nav a.lit:not(.btn), .site-nav a.lit:not(.btn):hover { color: inherit; }
+  .site-nav a:not(.btn) { padding: 14px 0; border-radius: 0; border-bottom: 1px solid var(--line); font-size: 19px; }
+  .site-nav .btn { margin: 18px 0 0; min-height: 54px; }
   .hero { display: block; min-height: 0; padding-bottom: 20px; }
   .hero-photo { position: static; height: 300px; }
   .hero-text { padding: 28px 20px 24px; }

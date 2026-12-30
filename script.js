@@ -48,13 +48,29 @@ function checkDate() {
   dateNote.hidden = !note;
 }
 
+/* Motion is skipped for visitors who ask their device for less of it */
+const canMove = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+/* Change a number and roll it up or down into place */
+function setNumber(el, text) {
+  const old = el.textContent;
+  if (old === text) return;
+  el.textContent = text;
+  const value = (t) => Number(t.replace(/\D/g, ''));
+  if (canMove) {
+    el.animate([{ opacity: 0, transform: `translateY(${value(text) > value(old) ? 16 : -16}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 280, easing: EASE });
+  }
+}
+
 function render() {
   for (const type of ['adults', 'kids']) {
-    document.getElementById(type).textContent = guests[type];
+    setNumber(document.getElementById(type), String(guests[type]));
     document.querySelector(`[data-for="${type}"][data-step="-1"]`).disabled = guests[type] === 0;
     document.querySelector(`[data-for="${type}"][data-step="1"]`).disabled = guests[type] === MAX_GUESTS;
   }
-  document.getElementById('total').textContent = `₱${totalPrice().toLocaleString('en-US')}`;
+  setNumber(document.getElementById('total'), `₱${totalPrice().toLocaleString('en-US')}`);
   checkDate();
   updateLinks();
 }
@@ -162,5 +178,72 @@ document.getElementById('route-here').addEventListener('click', () => {
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
   );
 });
+
+/* Menu pill: rests on the section being read, follows the pointer or keyboard focus */
+const pill = nav.querySelector('.nav-pill');
+const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+let currentLink = null;
+function movePill(link) {
+  navLinks.forEach((a) => a.classList.toggle('lit', a === link));
+  if (!link) { pill.classList.remove('on'); return; }
+  const left = link.offsetLeft;
+  const from = parseFloat(pill.style.left);
+  /* Slide only if the pill is already showing; otherwise it appears in place */
+  pill.classList.remove('to-left', 'to-right');
+  if (canMove && pill.classList.contains('on')) pill.classList.add(left > from ? 'to-right' : 'to-left');
+  pill.style.left = `${left}px`;
+  pill.style.right = `${nav.clientWidth - left - link.offsetWidth}px`;
+  pill.classList.add('on');
+}
+navLinks.forEach((link) => {
+  link.addEventListener('mouseenter', () => movePill(link));
+  link.addEventListener('focus', () => movePill(link));
+  link.addEventListener('blur', () => movePill(currentLink));
+});
+nav.addEventListener('mouseleave', () => movePill(currentLink));
+function findSection() {
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const passed = navLinks.filter((a) => document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.4);
+  const link = atEnd ? navLinks.at(-1) : passed.at(-1) || null;
+  if (link !== currentLink) { currentLink = link; movePill(link); }
+}
+addEventListener('scroll', findSection, { passive: true });
+addEventListener('resize', () => movePill(currentLink));
+document.fonts?.ready.then(() => movePill(currentLink));
+findSection();
+
+/* Scroll reveals: things below the screen rise in one after another, and prices count up */
+function countUp(el) {
+  const end = Number(el.textContent.replace(/\D/g, ''));
+  if (!end) return;
+  const text = el.textContent;
+  const start = performance.now();
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / 1000);
+    el.textContent = t < 1 ? `₱${Math.round(end * (1 - (1 - t) ** 3))}` : text;
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+if (canMove) {
+  const reveal = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach(({ target }, i) => {
+      reveal.unobserve(target);
+      const frames = target.classList.contains('drone')
+        ? [{ opacity: 0, clipPath: 'circle(10% at 50% 50%)' }, { opacity: 1, clipPath: 'circle(75% at 50% 50%)' }]
+        : [{ opacity: 0, transform: 'translateY(44px)' }, { opacity: 1, transform: 'none' }];
+      target.classList.remove('pre');
+      const timing = target.classList.contains('drone') ? { duration: 1100, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' } : { duration: 750, easing: EASE };
+      target.animate(frames, { ...timing, delay: i * 90, fill: 'backwards' });
+      const price = target.querySelector('dd');
+      if (price) setTimeout(countUp, i * 90, price);
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.intro > *, .drone, .prices > div > *, .prices dl > div, .directions > *, .map, .footer .wrap > *').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add('pre');
+    reveal.observe(el);
+  });
+}
 
 render();
