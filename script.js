@@ -1,84 +1,110 @@
-/* ── HEADER SCROLL ── */
-const header = document.getElementById('site-header');
-window.addEventListener('scroll', () => {
-  header.classList.toggle('scrolled', window.scrollY > 60);
-});
+/* Home page: visit planner and Messenger links */
+const MESSENGER = 'https://m.me/villa.cornitz.resort';
+const PRICES = { adults: 70, kids: 50 };
+const MAX_GUESTS = 200;
 
-/* ── SCROLL REVEAL (fires once when element enters view) ── */
-const revealEls = document.querySelectorAll('.reveal');
-const revealObs = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) e.target.classList.add('visible');
+const guests = { adults: 2, kids: 0 };
+let blockedDates = [];
+
+const dateInput = document.getElementById('visit-date');
+const dateNote = document.getElementById('date-note');
+const toast = document.getElementById('toast');
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const totalPrice = () => guests.adults * PRICES.adults + guests.kids * PRICES.kids;
+
+function visitMessage() {
+  const who = [];
+  if (guests.adults) who.push(plural(guests.adults, 'adult', 'adults'));
+  if (guests.kids) who.push(plural(guests.kids, 'kid', 'kids'));
+
+  let when = '';
+  if (dateInput.value) {
+    const day = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('en-US', {
+      weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+    });
+    when = ` on ${day}`;
+  }
+  const group = who.length ? ` We are ${who.join(' and ')} (₱${totalPrice().toLocaleString('en-US')} entrance).` : '';
+  const ask = when ? 'Is this date available?' : 'Which dates are available?';
+  return `Hi Villa Cornitz! We'd like to visit${when}.${group} ${ask}`;
+}
+
+const generalMessage = () => "Hi Villa Cornitz! I'd like to ask about visiting. Which dates are available?";
+const messageFor = (link) => (link.dataset.message === 'visit' ? visitMessage() : generalMessage());
+
+/* Messenger does not officially document ?text=, so the message is also copied on click. */
+function updateLinks() {
+  document.querySelectorAll('[data-message]').forEach((link) => {
+    link.href = `${MESSENGER}?text=${encodeURIComponent(messageFor(link))}`;
   });
-}, { threshold: 0.12 });
-revealEls.forEach(el => revealObs.observe(el));
+}
 
-/* ── HERO VIDEO PRELOAD + FADE SWAP ── */
-const bg1 = document.getElementById('bg1');
-const bg2 = document.getElementById('bg2');
-let preloading = false;
+function checkDate() {
+  let note = '';
+  if (dateInput.value && dateInput.value < dateInput.min) note = 'That date has passed. Please pick another day.';
+  else if (blockedDates.includes(dateInput.value)) note = 'That day is fully booked. Please pick another day.';
+  dateNote.textContent = note;
+  dateNote.hidden = !note;
+}
 
-// Slow down the hero background videos to reduce dizziness
-bg1.playbackRate = 1;
-bg2.playbackRate = 1;
-
-bg1.play();
-bg2.play(); // starts hidden, stays decoded from the start
-
-// 1s before bg1 ends, reset bg2 to the beginning
-bg1.addEventListener('timeupdate', function preloadNext() {
-  if (!preloading && bg1.currentTime >= bg1.duration - 0.5) {
-    preloading = true;
-    bg2.currentTime = 0;
-    bg2.play();
+function render() {
+  for (const type of ['adults', 'kids']) {
+    document.getElementById(type).textContent = guests[type];
+    document.querySelector(`[data-for="${type}"][data-step="-1"]`).disabled = guests[type] === 0;
+    document.querySelector(`[data-for="${type}"][data-step="1"]`).disabled = guests[type] === MAX_GUESTS;
   }
+  document.getElementById('total').textContent = `₱${totalPrice().toLocaleString('en-US')}`;
+  checkDate();
+  updateLinks();
+}
+
+document.querySelectorAll('[data-step]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.for;
+    guests[type] = Math.min(MAX_GUESTS, Math.max(0, guests[type] + Number(btn.dataset.step)));
+    render();
+  });
 });
 
-// When bg1 ends, fade it out and show bg2
-bg1.addEventListener('ended', () => {
-  preloading = false;
-  bg1.classList.remove('active');
-  bg2.classList.add('active');
+document.getElementById('planner').addEventListener('submit', (e) => e.preventDefault());
+dateInput.addEventListener('input', render);
+dateInput.addEventListener('click', () => {
+  try { dateInput.showPicker(); } catch { /* the browser opens its own picker */ }
 });
 
-// Same for bg2 → bg1: 1s before bg2 ends, start playing bg1
-bg2.addEventListener('timeupdate', function preloadNext() {
-  if (!preloading && bg2.currentTime >= bg2.duration - 0.3) {
-    preloading = true;
-    bg1.currentTime = 0;
-    bg1.play();
-  }
-});
-
-bg2.addEventListener('ended', () => {
-  preloading = false;
-  bg2.classList.remove('active');
-  bg1.classList.add('active');
-});
-
-/* ── HAMBURGER MENU ── */
-const hamburger = document.querySelector('.hamburger');
-const navLinks = document.querySelectorAll('header nav a');
-
-hamburger.addEventListener('click', () => {
-  header.classList.toggle('nav-open');
-});
-
-/* Close menu when a nav link is clicked */
-navLinks.forEach(link => {
+let toastTimer;
+document.querySelectorAll('[data-message]').forEach((link) => {
   link.addEventListener('click', () => {
-    header.classList.remove('nav-open');
+    navigator.clipboard?.writeText(messageFor(link)).then(() => {
+      toast.textContent = 'Message copied. If the chat is empty, paste it there.';
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 8000);
+    }).catch(() => {});
   });
 });
 
-/* Close menu when clicking outside */
-document.addEventListener('click', (e) => {
-  if (header.classList.contains('nav-open')) {
-    if (!header.contains(e.target)) {
-      header.classList.remove('nav-open');
-    }
-  }
+/* Today in the Philippines, as YYYY-MM-DD */
+dateInput.min = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
+
+fetch('blocked-dates.json')
+  .then((r) => r.json())
+  .then((dates) => { blockedDates = dates; render(); })
+  .catch(() => {});
+
+/* Phone menu */
+const menuBtn = document.querySelector('.menu-btn');
+const nav = document.getElementById('site-nav');
+function setMenu(open) {
+  nav.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.textContent = open ? 'Close' : 'Menu';
+}
+menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
 });
 
-
-
+render();
