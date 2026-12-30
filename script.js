@@ -1,4 +1,5 @@
 /* Home page: visit planner and Messenger links */
+const MESSENGER = 'https://www.messenger.com/e2ee/t/8453626151353071';
 const PRICES = { adults: 70, kids: 50 };
 const MAX_GUESTS = 200;
 
@@ -32,6 +33,13 @@ function visitMessage() {
 const generalMessage = () => "Hi Villa Cornitz! I'd like to ask about visiting. Which dates are available?";
 const messageFor = (link) => (link.dataset.message === 'visit' ? visitMessage() : generalMessage());
 
+/* Messenger may ignore ?text=, so the message is also copied on click. */
+function updateLinks() {
+  document.querySelectorAll('[data-message]').forEach((link) => {
+    link.href = `${MESSENGER}?text=${encodeURIComponent(messageFor(link))}`;
+  });
+}
+
 function checkDate() {
   let note = '';
   if (dateInput.value && dateInput.value < dateInput.min) note = 'That date has passed. Please pick another day.';
@@ -48,6 +56,7 @@ function render() {
   }
   document.getElementById('total').textContent = `₱${totalPrice().toLocaleString('en-US')}`;
   checkDate();
+  updateLinks();
 }
 
 document.querySelectorAll('[data-step]').forEach((btn) => {
@@ -68,7 +77,7 @@ let toastTimer;
 document.querySelectorAll('[data-message]').forEach((link) => {
   link.addEventListener('click', () => {
     navigator.clipboard?.writeText(messageFor(link)).then(() => {
-      toast.textContent = 'Message copied. Paste it in the chat and send.';
+      toast.textContent = 'Message copied. If the chat is empty, paste it there.';
       toast.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 8000);
