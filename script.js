@@ -77,7 +77,7 @@ let toastTimer;
 document.querySelectorAll('[data-message]').forEach((link) => {
   link.addEventListener('click', () => {
     navigator.clipboard?.writeText(messageFor(link)).then(() => {
-      toast.textContent = 'Message copied. If the chat is empty, paste it there.';
+      toast.textContent = 'Message copied. If it is not in the chat, paste it and send.';
       toast.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 8000);
