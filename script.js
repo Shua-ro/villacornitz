@@ -117,14 +117,22 @@ new IntersectionObserver(([entry]) => {
 
 /* Route map. This Google embed needs no key but is undocumented; the official one is the Maps Embed API. */
 const RESORT = '13.2122552,121.2857068';
+const map = document.getElementById('map');
 const routeFrom = document.getElementById('route-from');
 const routeStatus = document.getElementById('route-status');
 
 function showRoute(from, label) {
   const params = new URLSearchParams({ saddr: from, daddr: RESORT, dirflg: 'd', output: 'embed' });
-  document.getElementById('map').src = `https://maps.google.com/maps?${params}`;
+  map.src = `https://maps.google.com/maps?${params}`;
   routeStatus.textContent = `Showing the drive from ${label}.`;
 }
+
+/* Contact Google only when the visitor gets near the map */
+new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  if (!map.getAttribute('src')) map.src = map.dataset.src;
+}, { rootMargin: '300px' }).observe(map);
 
 document.getElementById('route-form').addEventListener('submit', (e) => {
   e.preventDefault();

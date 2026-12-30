@@ -12,9 +12,7 @@
     <meta property="og:image" content="https://villacornitz.vercel.app/editorial1.jpg" />
     <meta property="og:url" content="https://villacornitz.vercel.app" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="preload" href="fonts/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="home.css" />
   </head>
   <body>
@@ -116,9 +114,9 @@
             <a class="text-link" id="route-app" target="_blank" rel="noopener"
               href="https://www.google.com/maps/dir/?api=1&amp;destination=13.2122552%2C121.2857068&amp;travelmode=driving">Start navigation on your phone</a>
           </div>
-          <iframe class="map" id="map" title="Map with the driving route to Villa Cornitz Resort" loading="lazy" allowfullscreen
+          <iframe class="map" id="map" title="Map with the driving route to Villa Cornitz Resort" allowfullscreen
             referrerpolicy="no-referrer-when-downgrade"
-            src="https://maps.google.com/maps?saddr=Calapan%20Port%2C%20Oriental%20Mindoro&amp;daddr=13.2122552%2C121.2857068&amp;dirflg=d&amp;output=embed"></iframe>
+            data-src="https://maps.google.com/maps?saddr=Calapan%20Port%2C%20Oriental%20Mindoro&amp;daddr=13.2122552%2C121.2857068&amp;dirflg=d&amp;output=embed"></iframe>
         </div>
       </section>
     </main>
