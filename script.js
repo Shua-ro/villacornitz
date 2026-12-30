@@ -115,4 +115,35 @@ new IntersectionObserver(([entry]) => {
   else if (droneAllowed) drone.play().catch(() => {});
 }, { threshold: 0.25 }).observe(drone);
 
+/* Route map. This Google embed needs no key but is undocumented; the official one is the Maps Embed API. */
+const RESORT = '13.2122552,121.2857068';
+const routeFrom = document.getElementById('route-from');
+const routeStatus = document.getElementById('route-status');
+
+function showRoute(from, label) {
+  const params = new URLSearchParams({ saddr: from, daddr: RESORT, dirflg: 'd', output: 'embed' });
+  document.getElementById('map').src = `https://maps.google.com/maps?${params}`;
+  routeStatus.textContent = `Showing the drive from ${label}.`;
+}
+
+document.getElementById('route-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const from = routeFrom.value.trim();
+  if (from) showRoute(from, from);
+});
+
+document.getElementById('route-here').addEventListener('click', () => {
+  const failed = 'We could not get your location. Type your town above instead.';
+  if (!navigator.geolocation) { routeStatus.textContent = failed; return; }
+  routeStatus.textContent = 'Finding your location...';
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      routeFrom.value = '';
+      showRoute(`${coords.latitude},${coords.longitude}`, 'your location');
+    },
+    () => { routeStatus.textContent = failed; },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+  );
+});
+
 render();
