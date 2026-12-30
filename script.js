@@ -23,14 +23,14 @@ function visitMessage() {
     const day = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('en-US', {
       weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
     });
-    when = ` on ${day}`;
+    when = ` for ${day}`;
   }
   const group = who.length ? ` We are ${who.join(' and ')} (₱${totalPrice().toLocaleString('en-US')} entrance).` : '';
   const ask = when ? 'Is this date available?' : 'Which dates are available?';
-  return `Hi Villa Cornitz! We'd like to visit${when}.${group} ${ask}`;
+  return `Hi Villa Cornitz! We'd like to book${when}.${group} ${ask}`;
 }
 
-const generalMessage = () => "Hi Villa Cornitz! I'd like to ask about visiting. Which dates are available?";
+const generalMessage = () => "Hi Villa Cornitz! I'd like to book. Which dates are available?";
 const messageFor = (link) => (link.dataset.message === 'visit' ? visitMessage() : generalMessage());
 
 /* Messenger may ignore ?text=, so the message is also copied on click. */
